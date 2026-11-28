@@ -142,7 +142,7 @@ function applyOp(data, c) {
 // ---------- what each section holds
 const WHEN = [['MORNING', 'Morning'], ['ALL DAY', 'All day'], ['EVENING', 'Evening'], ['MOONRISE', 'Moonrise'], ['AFTER', 'After']];
 const SRC = [['kit', 'In the kit'], ['household', 'Keep at home (bought once)'], ['pantry', 'Pantry'], ['kitchen', 'From the kitchen'], ['fresh', 'Buy fresh'], ['make', 'Make at home'], ['give', 'Give']];
-const TYPES = [['puja', 'Puja'], ['vrat', 'Vrat (vow)'], ['nomu', 'Nomu (Telugu vow)'], ['nombu', 'Nombu (Tamil vow)'], ['homam', 'Homam (fire ritual)']];
+const TYPES = [['puja', 'Puja'], ['vrat', 'Vrat (vow)'], ['nomu', 'Nomu (Telugu vow)'], ['nombu', 'Nombu (Tamil vow)'], ['homam', 'Homam (fire ritual)'], ['festival', 'Festival']];
 const F = (path, label, type, o) => Object.assign({ path, label, type }, o || {});
 const G = (k) => ['guide', k], R = (k) => ['row', k];
 const SUB_LIST = [F(['label'], 'Text', 'text', { req: 1, mantra: 1 }), F(['how'], 'How', 'long'), F(['mantra'], 'Mantra', 'long', { mantra: 1 })];
@@ -165,36 +165,46 @@ const GUIDE = [
   { n: 1, t: 'Basics', f: [F(G('name'), 'Name', 'text', { req: 1 }), F(G('subtitle'), 'One-line description', 'text', { req: 1 }),
     F(G('type'), 'Type', 'choice', { options: TYPES, req: 1 }), F(G('deity'), 'Deity', 'text', { req: 1 }),
     F(G('aliases'), 'Search words', 'tags', { req: 1, help: 'Other words people may type to find it. Separate with commas.' }),
-    F(R('Traditions'), 'Traditions', 'text', { req: 1 })] },
+    F(R('Traditions'), 'Traditions', 'text', { req: 1 }),
+    F(G('tags'), 'Occasion (what people do it for)', 'tags', { help: 'e.g. obstacles, a child, new home. Separate with commas.' })] },
   { n: 2, t: 'When', f: [F(G('when'), 'When, in plain words', 'text', { req: 1 }), F(R('Date rule'), 'Date rule', 'text', { req: 1 }),
-    F(G('keyTime'), 'Main puja time', 'choice', { options: [['morning', 'Morning'], ['evening', 'Evening']] }),
+    F(G('often'), 'How often', 'choice', { options: [['once', 'Once'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['twice-monthly', 'Twice a month'], ['yearly', 'Once a year'], ['any', 'Any day (Visesh)']], req: 1 }),
+    F(G('keyTime'), 'Main puja time', 'choice', { options: [['morning', 'Morning'], ['evening', 'Evening']], req: 1 }),
     F(G('annual'), 'Once a year', 'bool'), F(G('dayLine'), 'Line on the date card', 'text'),
     F(G('reminders'), 'Reminders', 'tuples', { cols: ['Hours from the start of the day (−6 = day before)', 'Title', 'Text'], num: [0] })] },
   { n: 3, t: 'About', f: [F(G('why'), 'Why it is done', 'long', { req: 1 }), F(G('brings'), 'What tradition says it brings', 'long', { req: 1 }),
     F(G('storyTitle'), 'Story title', 'text', { req: 1 }), F(G('storyShort'), 'Story, short', 'long', { req: 1 }),
     F(G('story'), 'Story, full', 'paras', { req: 1, help: 'Leave an empty line between paragraphs.' }),
     F(G('faq'), 'Good to know (questions)', 'list', { word: 'question', fields: [F(['q'], 'Question', 'text', { req: 1 }), F(['a'], 'Answer', 'long', { req: 1 })], title: (x) => x.q || '' }),
-    F(G('source'), 'Source shown to families', 'text', { req: 1, help: 'Purana and khanda only, no chapter numbers. If there is none: Family and regional tradition.' }),
-    F(G('video'), 'YouTube video to listen along', 'obj', { fields: [F(['title'], 'Title', 'text'), F(['url'], 'Link', 'text')] })] },
-  { n: 4, t: 'Plan', f: [F(G('minutes'), 'Time needed', 'text', { req: 1 }), F(G('noPriest'), 'Done by the family (no priest booking)', 'bool'),
+    F(G('source'), 'Source shown to families', 'text', { req: 1, help: 'Purana and khanda only, no chapter numbers. If there is none: Family and regional tradition.' })] },
+  { n: 4, t: 'Plan', f: [F(G('minutes'), 'Time needed', 'text', { req: 1 }),
+    F(G('whoCan'), 'Who can do it', 'text', { req: 1, help: 'e.g. Anyone · Married women · Priest only' }),
+    F(G('howLong'), 'How long people keep it', 'text', { req: 1, help: 'e.g. Once · 12 months as in the Purana · Ask your priest' }),
+    F(G('noPriest'), 'Done by the family (no priest booking)', 'bool'),
+    F(G('priestNote'), 'Priest: notice needed and fee range', 'text', { skip: (g) => g.noPriest }),
     F(R('Done at home?'), 'Done at home?', 'text')] },
-  { n: 5, t: 'Fasting', f: [], empty: 'Nothing fasting-specific is written for this one yet. The app shows the general fasting note. Use "Add a note" below if something should be said.' },
-  { n: 6, t: 'Items for the puja', f: [F(G('items'), 'Items', 'list', { word: 'item', fields: ITEM, only: (x) => x.section !== 'prasad', defaults: { section: 'puja' }, title: (x) => x.name || '' }),
+  { n: 5, t: 'Fasting', f: [F(G('fastType'), 'Kind of fast', 'choice', { options: [['full', 'Full fast'], ['fruit-milk', 'Fruit and milk'], ['one-meal', 'One meal'], ['none', 'No fast']], req: 1 }),
+    F(G('fastWhen'), 'From when to when', 'text', { req: 1, skip: (g) => g.fastType === 'none' }), F(G('fastBreak'), 'How to break it', 'long', { req: 1, skip: (g) => g.fastType === 'none' })] },
+  { n: 6, t: 'Items for the puja', f: [F(G('items'), 'Items', 'list', { req: 1, word: 'item', fields: ITEM, only: (x) => x.section !== 'prasad', defaults: { section: 'puja' }, title: (x) => x.name || '' }),
     F(G('kitPrice'), 'Kit price ($)', 'number'), F(G('refillPrice'), 'Refill price ($)', 'number')] },
-  { n: 7, t: 'Prasad (food offering)', f: [F(G('items'), 'Prasad', 'list', { word: 'prasad item', fields: ITEM, only: (x) => x.section === 'prasad', defaults: { section: 'prasad' }, title: (x) => x.name || '' })] },
-  { n: 8, t: 'Steps', f: [F(G('steps'), 'Steps', 'list', { word: 'step', fields: STEP, title: (x, i) => (i + 1) + ' · ' + (x.when || '') + ' · ' + (x.title || '') })] },
-  { n: 9, t: 'Closing', f: [F(G('udyapan'), 'Closing ceremony (udyapan) for a vow', 'long'), F(G('blessing'), 'Line on the Done screen', 'long')] },
-  { n: 10, t: 'Tradition differences', f: [F(R('Other names (by tradition)'), 'Other names, by tradition', 'long')] },
+  { n: 7, t: 'Prasad (food offering)', f: [F(G('items'), 'Prasad', 'list', { req: 1, word: 'prasad item', fields: ITEM, only: (x) => x.section === 'prasad', defaults: { section: 'prasad' }, title: (x) => x.name || '' }),
+    F(G('recipe'), 'Recipe (ingredients for 5 and 21, steps, time)', 'long', { req: 1 })] },
+  { n: 8, t: 'Steps', f: [F(G('steps'), 'Steps', 'list', { req: 1, word: 'step', fields: STEP, title: (x, i) => (i + 1) + ' · ' + (x.when || '') + ' · ' + (x.title || '') }),
+    F(G('video'), 'Watch-along video (YouTube)', 'obj', { help: 'One video of the whole puja that families can watch and follow. The app shows a "Watch and listen on YouTube" button. Linked only, never copied.', fields: [F(['title'], 'Title', 'text'), F(['url'], 'Link', 'text')] })] },
+  { n: 9, t: 'Closing', f: [F(G('udyapan'), 'Closing ceremony (udyapan) for a vow', 'long', { skip: (g) => g.annual || ['yearly', 'once', 'any'].includes(g.often) || g.type === 'festival' }), F(G('blessing'), 'Line on the Done screen', 'long')] },
+  { n: 10, t: 'Tradition differences', f: [F(R('Other names (by tradition)'), 'Other names, by tradition', 'long', { req: 1 }),
+    F(G('differences'), 'Date, step or item differences between traditions', 'long')] },
   { n: 11, t: 'Review', checks: true, f: [F(G('todo'), 'Still to come (shown in the pilot)', 'lines', { help: 'One per line.' }),
     F(R('Scripture source (Purana · section)'), 'Source note (master list)', 'text'), F(R('How sure'), 'How sure', 'text'),
     F(R('What the source covers (of 11 sections)'), 'What the source covers', 'long'), F(R('Still needed'), 'Still needed', 'long'),
     F(R('Next step'), 'Next step', 'text'), F(R('In app?'), 'In app?', 'text')] },
 ];
-const LISTING = [
+const LISTING_UNUSED = [
   { n: 1, t: 'Basics', f: [F(R('Main name'), 'Name', 'text', { req: 1 }), F(R('Type'), 'Type', 'text', { req: 1 }), F(R('Traditions'), 'Traditions', 'text', { req: 1 }), F(R('Done at home?'), 'Done at home?', 'text')] },
   { n: 2, t: 'When', f: [F(R('Date rule'), 'Date rule', 'text', { req: 1 })] },
   { n: 3, t: 'Source', f: [F(R('Scripture source (Purana · section)'), 'Scripture source', 'text', { req: 1, help: 'Purana and khanda. If there is none: Family and regional tradition.' }), F(R('How sure'), 'How sure', 'text'), F(R('What the source covers (of 11 sections)'), 'What the source covers', 'long')] },
-  { n: 10, t: 'Tradition differences', f: [F(R('Other names (by tradition)'), 'Other names, by tradition', 'long')] },
+  { n: 10, t: 'Tradition differences', f: [F(R('Other names (by tradition)'), 'Other names, by tradition', 'long', { req: 1 }),
+    F(G('differences'), 'Date, step or item differences between traditions', 'long')] },
   { n: 11, t: 'Review', checks: true, f: [F(R('In app?'), 'In app?', 'text'), F(R('Next step'), 'Next step', 'text'), F(R('Still needed'), 'Still needed', 'long')] },
 ];
 const STATUS = { draft: 'Draft · only Phani sees it', ready: 'With the priests', final: 'Final', removed: 'Removed' };
@@ -329,7 +339,8 @@ function fieldsEl(fields, base, label) {
   const shownEls = [], hidden = [];
   for (const f of fields) {
     const p = [...base, ...f.path], v = getAt(entry.data, p);
-    const quiet = !f.req && (isEmpty(v) && v !== false) && !pend.some((c) => under(c.path, p));
+    const quiet = false;
+    if (f.skip && f.skip(entry.data.guide || {}) && isEmpty(v)) { shownEls.push(h('div', { class: 'field' }, h('div', { class: 'lab' }, f.label), h('div', { class: 'val empty' }, 'Not needed for this one'))); continue; }
     if (quiet) hidden.push(f); else shownEls.push(fieldEl(f, base, [], label));
   }
   if (hidden.length) {
@@ -347,7 +358,7 @@ function fieldEl(f, base, path, label) {
   const lab = label + ' › ' + f.label;
   if (f.type === 'list') return listEl(f, p, v, lab);
   const box = h('div', { class: 'field' });
-  const missing = f.req && isEmpty(v) && v !== false;
+  const missing = f.type !== 'bool' && isEmpty(v) && v !== false;
   const valEl = show(f, v);
   const acts = h('div', { class: 'acts' });
   const startEdit = () => {
@@ -372,8 +383,8 @@ function fieldEl(f, base, path, label) {
 function listEl(f, p, v, lab) {
   const arr = Array.isArray(v) ? v : [];
   const box = h('div', { class: 'field' });
-  const missing = f.req && arr.length === 0;
   const visible = arr.map((x, i) => [x, i]).filter(([x]) => !f.only || f.only(x));
+  const missing = visible.length === 0;
   box.append(h('div', { class: 'lab' }, f.label + ' (' + visible.length + ')', missing ? h('span', { class: 'miss' }, 'Missing') : null));
   const adds = pend.filter((c) => c.op === 'add' && pkey(c.path) === pkey(p) && (!f.only || f.only((c.value || {}).item || {})));
   const addForm = (after) => {
@@ -415,6 +426,8 @@ function listEl(f, p, v, lab) {
       acts.append(h('button', { onclick: () => mv(-1), disabled: i === 0 }, '↑'), h('button', { onclick: () => mv(1), disabled: i === arr.length - 1 }, '↓'));
     }
     inner.append(acts);
+    const nm = inner.querySelectorAll('.miss').length;
+    if (nm) card.querySelector('summary').append(h('span', { class: 'miss', style: 'margin-left:8px;font-size:13px' }, nm + ' missing'));
     card.append(inner);
     holder.append(card);
     for (const c of adds.filter((c) => (c.value || {}).after === x._k)) holder.append(sugBox(c, f));
@@ -489,9 +502,9 @@ async function quickReady(e) {
 }
 
 function renderEntry() {
-  const e = entry, g = !!e.data.guide;
+  const e = entry, g = ((e.data.guide || {}).steps || []).length > 0;
   pend = (e.changes || []).filter((c) => c.status === 'pending'); shown = new Set();
-  const secs = g ? GUIDE : LISTING;
+  const secs = GUIDE;
   const label0 = e.name;
   const out = [];
   const topSugs = h('div', {});
@@ -500,7 +513,7 @@ function renderEntry() {
   const ch = counts(e);
   out.push(h('div', {}, h('span', { class: 'badge b-' + e.status }, STATUS[e.status]), g ? h('span', { class: 'badge b-guide' }, 'Full guide') : h('span', { class: 'badge' }, 'List entry'),
     ch.map((c) => h('span', { class: 'badge b-final' }, 'Checked by ' + c + ' · ' + e.checks[c]))));
-  if (!g) out.push(h('div', { class: 'msg info' }, 'Only the list entry exists for this one. The full guide (story, items, steps) is not written yet. Please check the name, date rule, traditions and source.'));
+  if (!g) out.push(h('div', { class: 'msg info' }, 'No full guide yet: only the master-list details are filled in. Fill in what is missing. It goes into the app as a full guide once it has steps and items.'));
   out.push(topSugs);
   for (const s of secs) {
     const fields = fieldsEl(s.f, [], label0 + ' › ' + s.t);
