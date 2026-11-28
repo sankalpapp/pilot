@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sankalp · Review</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#FBF7F0; --card:#fff; --ink:#2A2118; --muted:#6F6253; --line:#E8DECF; --acc:#B5531B; --accbg:#FCEBDD;
+    --ok:#2E6B3F; --okbg:#E4F1E7; --warn:#8A5A00; --warnbg:#FFF3D6; --bad:#A0302A; --badbg:#FBE5E3; --sug:#FFF8E1; --sugline:#EBCB6E; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:780px; margin:0 auto; padding:16px 14px 80px; }
+  h1 { font-size:24px; margin:4px 0 2px; } h2 { font-size:19px; margin:0; }
+  .muted { color:var(--muted); font-size:15px; }
+  button, select, input, textarea { font:inherit; }
+  button { cursor:pointer; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:8px 14px; }
+  button.main { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; }
+  button.ok { background:var(--okbg); border-color:#BFD8C4; color:var(--ok); font-weight:600; }
+  button.bad { background:var(--badbg); border-color:#F0C4C0; color:var(--bad); }
+  button.link { border:none; background:none; color:var(--acc); padding:4px 6px; }
+  button:disabled { opacity:.5; cursor:default; }
+  input, select, textarea { width:100%; border:1px solid #CDBFAA; border-radius:10px; padding:9px 11px; background:#fff; color:var(--ink); }
+  textarea { min-height:90px; resize:vertical; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  .tabs, .chips { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  .chip { border-radius:999px; padding:6px 14px; font-size:15px; }
+  .chip.on { border:2px solid var(--acc); color:var(--acc); font-weight:600; padding:5px 13px; }
+  .row { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:8px 0; display:flex; gap:10px; align-items:center; cursor:pointer; }
+  .row:hover { border-color:#D3BFA2; }
+  .row .grow { flex:1; min-width:0; }
+  .name { font-weight:600; }
+  .badge { display:inline-block; font-size:13px; padding:2px 8px; border-radius:6px; margin:2px 4px 2px 0; background:#F1EBE2; color:var(--muted); }
+  .b-draft { background:#F1EBE2; color:var(--muted); } .b-ready { background:var(--warnbg); color:var(--warn); }
+  .b-final { background:var(--okbg); color:var(--ok); } .b-removed { background:var(--badbg); color:var(--bad); }
+  .b-guide { background:var(--accbg); color:var(--acc); } .b-sug { background:var(--sug); color:var(--warn); border:1px solid var(--sugline); }
+  details.sec { background:var(--card); border:1px solid var(--line); border-radius:14px; margin:10px 0; }
+  details.sec > summary { padding:13px 15px; cursor:pointer; font-weight:600; font-size:18px; list-style:none; display:flex; justify-content:space-between; gap:8px; }
+  details.sec > summary::after { content:"›"; color:var(--muted); transform:rotate(90deg); transition:transform .15s; }
+  details.sec:not([open]) > summary::after { transform:none; }
+  .secbody { padding:0 15px 12px; }
+  .field { border-top:1px solid var(--line); padding:11px 0; }
+  .lab { font-size:14px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.03em; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .miss { color:var(--bad); background:var(--badbg); border-radius:6px; padding:0 7px; text-transform:none; letter-spacing:0; font-weight:600; }
+  .val { margin:4px 0; white-space:pre-wrap; word-wrap:break-word; }
+  .val p { margin:0 0 8px; } .empty { color:#A99A86; font-style:italic; }
+  .mantra { font-style:italic; color:#5A3A1A; }
+  .acts { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .acts button { padding:6px 12px; font-size:15px; }
+  .card { border:1px solid var(--line); border-radius:12px; margin:10px 0; background:#FFFDF9; }
+  .card > summary { padding:10px 12px; cursor:pointer; list-style:none; }
+  .card .inner { padding:0 12px 8px; }
+  .card.gone { opacity:.6; }
+  .sug { background:var(--sug); border:1px solid var(--sugline); border-radius:10px; padding:10px 12px; margin:8px 0; }
+  .sug .who { font-size:14px; font-weight:600; color:var(--warn); }
+  .decided { font-size:14px; color:var(--muted); border-top:1px dashed var(--line); padding:6px 0; }
+  table.tup { border-collapse:collapse; width:100%; font-size:15px; } table.tup td, table.tup th { border:1px solid var(--line); padding:5px 7px; text-align:left; vertical-align:top; }
+  .edit { background:#FFFBF4; border:1px solid #E3D3BA; border-radius:10px; padding:10px; margin:6px 0; display:grid; gap:8px; }
+  .edit label { font-size:14px; color:var(--muted); font-weight:600; }
+  .help { font-size:14px; color:var(--muted); }
+  .bar { position:sticky; bottom:0; background:rgba(251,247,240,.97); border-top:1px solid var(--line); padding:10px 0; display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; }
+  .msg { padding:10px 14px; border-radius:10px; margin:10px 0; }
+  .msg.ok { background:var(--okbg); color:var(--ok); } .msg.bad { background:var(--badbg); color:var(--bad); } .msg.info { background:var(--accbg); color:var(--acc); }
+  .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#2A2118; color:#fff; padding:10px 18px; border-radius:999px; font-size:15px; z-index:9; }
+  .warnline { font-size:14px; color:var(--bad); }
+</style>
+</head>
+<body>
+<main id="app"><p class="muted">Loading…</p></main>
+<script>
+'use strict';
+const API = 'https://tgfdhdewgclzsbuhadde.supabase.co/rest/v1/rpc/';
+const KEY = 'sb_publishable_GJs0x-_hcR0rg_B1-AAHsg_uZPY3SjK';
+const app = document.getElementById('app');
+let code = null, me = null, list = [], entry = null, filter = null, query = '';
+
+async function rpc(fn, args) {
+  const r = await fetch(API + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) });
+  if (!r.ok) throw new Error('Could not reach the server (' + r.status + ')');
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(9)) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+function toast(t) { const e = h('div', { class: 'toast' }, t); document.body.append(e); setTimeout(() => e.remove(), 2600); }
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const isEmpty = (v) => v == null || v === '' || (Array.isArray(v) && v.length === 0) || (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0);
+const admin = () => me && me.role === 'admin';
+const newKey = () => 'n' + Math.random().toString(36).slice(2, 8);
+
+// ---------- data paths: "#k" picks the list element whose _k is k
+function getAt(o, path) {
+  for (const s of path) {
+    if (o == null) return undefined;
+    o = typeof s === 'string' && s[0] === '#' ? (Array.isArray(o) ? o.find((x) => x && x._k === s.slice(1)) : undefined) : o[s];
+  }
+  return o;
+}
+function ensure(o, path) {
+  for (const s of path) {
+    if (typeof s === 'string' && s[0] === '#') { o = getAt(o, [s]); if (!o) throw new Error('gone'); }
+    else { if (o[s] == null) o[s] = {}; o = o[s]; }
+  }
+  return o;
+}
+function applyOp(data, c) {
+  const d = structuredClone(data), p = c.path;
+  if (c.op === 'set') {
+    const last = p[p.length - 1];
+    if (typeof last === 'string' && last[0] === '#') {
+      const arr = getAt(d, p.slice(0, -1)); const i = arr ? arr.findIndex((x) => x && x._k === last.slice(1)) : -1;
+      if (i < 0) throw new Error('gone'); arr[i] = c.value;
+    } else {
+      const par = ensure(d, p.slice(0, -1));
+      if (isEmpty(c.value)) delete par[last]; else par[last] = c.value;
+    }
+  } else if (c.op === 'add') {
+    const par = ensure(d, p.slice(0, -1)); const last = p[p.length - 1];
+    if (!Array.isArray(par[last])) par[last] = [];
+    const arr = par[last], v = c.value || {};
+    const at = v.after ? arr.findIndex((x) => x && x._k === v.after) + 1 : arr.length;
+    arr.splice(at > 0 ? at : (v.after ? arr.length : 0), 0, v.item);
+  } else if (c.op === 'del') {
+    const arr = getAt(d, p.slice(0, -1)); const k = p[p.length - 1].slice(1);
+    const i = arr ? arr.findIndex((x) => x && x._k === k) : -1; if (i < 0) throw new Error('gone'); arr.splice(i, 1);
+  } else if (c.op === 'move') {
+    const arr = getAt(d, p); if (!arr) throw new Error('gone');
+    const order = c.value || []; arr.sort((a, b) => order.indexOf(a._k) - order.indexOf(b._k));
+  }
+  return d;
+}
+
+// ---------- what each section holds
+const WHEN = [['MORNING', 'Morning'], ['ALL DAY', 'All day'], ['EVENING', 'Evening'], ['MOONRISE', 'Moonrise'], ['AFTER', 'After']];
+const SRC = [['kit', 'In the kit'], ['household', 'Keep at home (bought once)'], ['pantry', 'Pantry'], ['kitchen', 'From the kitchen'], ['fresh', 'Buy fresh'], ['make', 'Make at home'], ['give', 'Give']];
+const TYPES = [['puja', 'Puja'], ['vrat', 'Vrat (vow)'], ['nomu', 'Nomu (Telugu vow)'], ['nombu', 'Nombu (Tamil vow)'], ['homam', 'Homam (fire ritual)']];
+const F = (path, label, type, o) => Object.assign({ path, label, type }, o || {});
+const G = (k) => ['guide', k], R = (k) => ['row', k];
+const SUB_LIST = [F(['label'], 'Text', 'text', { req: 1, mantra: 1 }), F(['how'], 'How', 'long'), F(['mantra'], 'Mantra', 'long', { mantra: 1 })];
+const STEP = [
+  F(['when'], 'When', 'choice', { options: WHEN, req: 1 }), F(['title'], 'Title', 'text', { req: 1 }),
+  F(['text'], 'What to do', 'long', { req: 1 }), F(['mantra'], 'Mantra (in English letters)', 'long', { mantra: 1 }),
+  F(['meaning'], 'Meaning of the mantra', 'long'),
+  F(['list'], 'Done one at a time', 'list', { word: 'line', fields: SUB_LIST, title: (x, i) => (i + 1) + ' · ' + (x.label || ''), fold: 10 }),
+  F(['listWord'], 'What each one is called (e.g. Name)', 'text'),
+  F(['timer'], 'Show the moon timer', 'bool'),
+  F(['missing'], 'If something is missing', 'tuples', { cols: ['Missing item', 'Use instead'] }),
+];
+const ITEM = [
+  F(['name'], 'Item', 'text', { req: 1 }), F(['qty'], 'How much', 'text', { req: 1 }), F(['use'], 'What it is for', 'text', { req: 1 }),
+  F(['note'], 'Tips (what kind, material)', 'long'), F(['source'], 'Where it comes from', 'choice', { options: SRC, req: 1 }),
+  F(['section'], 'Used for', 'choice', { options: [['puja', 'The puja'], ['prasad', 'Prasad (food offering)']], req: 1 }),
+  F(['swap'], 'If you cannot get it', 'text'), F(['price'], 'Kit price ($)', 'number'), F(['addPrice'], 'Add-on price ($)', 'number'),
+];
+const GUIDE = [
+  { n: 1, t: 'Basics', f: [F(G('name'), 'Name', 'text', { req: 1 }), F(G('subtitle'), 'One-line description', 'text', { req: 1 }),
+    F(G('type'), 'Type', 'choice', { options: TYPES, req: 1 }), F(G('deity'), 'Deity', 'text', { req: 1 }),
+    F(G('aliases'), 'Search words', 'tags', { req: 1, help: 'Other words people may type to find it. Separate with commas.' }),
+    F(R('Traditions'), 'Traditions', 'text', { req: 1 })] },
+  { n: 2, t: 'When', f: [F(G('when'), 'When, in plain words', 'text', { req: 1 }), F(R('Date rule'), 'Date rule', 'text', { req: 1 }),
+    F(G('keyTime'), 'Main puja time', 'choice', { options: [['morning', 'Morning'], ['evening', 'Evening']] }),
+    F(G('annual'), 'Once a year', 'bool'), F(G('dayLine'), 'Line on the date card', 'text'),
+    F(G('reminders'), 'Reminders', 'tuples', { cols: ['Hours from the start of the day (−6 = day before)', 'Title', 'Text'], num: [0] })] },
+  { n: 3, t: 'About', f: [F(G('why'), 'Why it is done', 'long', { req: 1 }), F(G('brings'), 'What tradition says it brings', 'long', { req: 1 }),
+    F(G('storyTitle'), 'Story title', 'text', { req: 1 }), F(G('storyShort'), 'Story, short', 'long', { req: 1 }),
+    F(G('story'), 'Story, full', 'paras', { req: 1, help: 'Leave an empty line between paragraphs.' }),
+    F(G('faq'), 'Good to know (questions)', 'list', { word: 'question', fields: [F(['q'], 'Question', 'text', { req: 1 }), F(['a'], 'Answer', 'long', { req: 1 })], title: (x) => x.q || '' }),
+    F(G('source'), 'Source shown to families', 'text', { req: 1, help: 'Purana and khanda only, no chapter numbers. If there is none: Family and regional tradition.' }),
+    F(G('video'), 'YouTube video to listen along', 'obj', { fields: [F(['title'], 'Title', 'text'), F(['url'], 'Link', 'text')] })] },
+  { n: 4, t: 'Plan', f: [F(G('minutes'), 'Time needed', 'text', { req: 1 }), F(G('noPriest'), 'Done by the family (no priest booking)', 'bool'),
+    F(R('Done at home?'), 'Done at home?', 'text')] },
+  { n: 5, t: 'Fasting', f: [], empty: 'Nothing fasting-specific is written for this one yet. The app shows the general fasting note. Use "Add a note" below if something should be said.' },
+  { n: 6, t: 'Items for the puja', f: [F(G('items'), 'Items', 'list', { word: 'item', fields: ITEM, only: (x) => x.section !== 'prasad', defaults: { section: 'puja' }, title: (x) => x.name || '' }),
+    F(G('kitPrice'), 'Kit price ($)', 'number'), F(G('refillPrice'), 'Refill price ($)', 'number')] },
+  { n: 7, t: 'Prasad (food offering)', f: [F(G('items'), 'Prasad', 'list', { word: 'prasad item', fields: ITEM, only: (x) => x.section === 'prasad', defaults: { section: 'prasad' }, title: (x) => x.name || '' })] },
+  { n: 8, t: 'Steps', f: [F(G('steps'), 'Steps', 'list', { word: 'step', fields: STEP, title: (x, i) => (i + 1) + ' · ' + (x.when || '') + ' · ' + (x.title || '') })] },
+  { n: 9, t: 'Closing', f: [F(G('udyapan'), 'Closing ceremony (udyapan) for a vow', 'long'), F(G('blessing'), 'Line on the Done screen', 'long')] },
+  { n: 10, t: 'Tradition differences', f: [F(R('Other names (by tradition)'), 'Other names, by tradition', 'long')] },
+  { n: 11, t: 'Review', checks: true, f: [F(G('todo'), 'Still to come (shown in the pilot)', 'lines', { help: 'One per line.' }),
+    F(R('Scripture source (Purana · section)'), 'Source note (master list)', 'text'), F(R('How sure'), 'How sure', 'text'),
+    F(R('What the source covers (of 11 sections)'), 'What the source covers', 'long'), F(R('Still needed'), 'Still needed', 'long'),
+    F(R('Next step'), 'Next step', 'text'), F(R('In app?'), 'In app?', 'text')] },
+];
+const LISTING = [
+  { n: 1, t: 'Basics', f: [F(R('Main name'), 'Name', 'text', { req: 1 }), F(R('Type'), 'Type', 'text', { req: 1 }), F(R('Traditions'), 'Traditions', 'text', { req: 1 }), F(R('Done at home?'), 'Done at home?', 'text')] },
+  { n: 2, t: 'When', f: [F(R('Date rule'), 'Date rule', 'text', { req: 1 })] },
+  { n: 3, t: 'Source', f: [F(R('Scripture source (Purana · section)'), 'Scripture source', 'text', { req: 1, help: 'Purana and khanda. If there is none: Family and regional tradition.' }), F(R('How sure'), 'How sure', 'text'), F(R('What the source covers (of 11 sections)'), 'What the source covers', 'long')] },
+  { n: 10, t: 'Tradition differences', f: [F(R('Other names (by tradition)'), 'Other names, by tradition', 'long')] },
+  { n: 11, t: 'Review', checks: true, f: [F(R('In app?'), 'In app?', 'text'), F(R('Next step'), 'Next step', 'text'), F(R('Still needed'), 'Still needed', 'long')] },
+];
+const STATUS = { draft: 'Draft · only Phani sees it', ready: 'With the priests', final: 'Final', removed: 'Removed' };
+const STATUS_SHORT = { draft: 'Draft', ready: 'With priests', final: 'Final', removed: 'Removed' };
+
+// ---------- showing values
+function show(f, v) {
+  if (isEmpty(v) && v !== false) return h('div', { class: 'val empty' }, 'Not filled in');
+  const cls = 'val' + (f.mantra ? ' mantra' : '');
+  switch (f.type) {
+    case 'choice': return h('div', { class: cls }, (f.options.find((o) => o[0] === v) || [v, v])[1]);
+    case 'bool': return h('div', { class: cls }, v ? 'Yes' : 'No');
+    case 'tags': return h('div', { class: cls }, (v || []).join(', '));
+    case 'lines': return h('div', { class: cls }, (v || []).map((x) => h('p', {}, '• ' + x)));
+    case 'paras': return h('div', { class: cls }, (v || []).map((x) => h('p', {}, x)));
+    case 'tuples': return h('table', { class: 'tup' }, h('tr', {}, f.cols.map((c) => h('th', {}, c))), (v || []).map((r) => h('tr', {}, f.cols.map((_, i) => h('td', {}, r[i] ?? '')))));
+    case 'obj': return h('div', { class: cls }, f.fields.map((s) => h('div', {}, h('span', { class: 'muted' }, s.label + ': '), v[s.path[0]] ?? '')));
+    case 'list': return h('div', { class: cls }, (v.item ? [v.item] : []).map((x) => f.fields.filter((s) => s.type !== 'list' && !isEmpty(x[s.path[0]])).map((s) => h('div', {}, h('span', { class: 'muted' }, s.label + ': '), show(s, x[s.path[0]])))));
+    default: return h('div', { class: cls }, String(v));
+  }
+}
+function showObj(fields, x) {
+  return h('div', {}, fields.filter((s) => s.type !== 'list' && !isEmpty(x[s.path[0]])).map((s) => h('div', { class: 'field' }, h('div', { class: 'lab' }, s.label), show(s, x[s.path[0]]))));
+}
+
+// ---------- editing values
+function editor(f, v) {
+  let el, get;
+  const area = (val, rows) => h('textarea', { rows: rows || 4 }, val);
+  switch (f.type) {
+    case 'long': el = area(v || '', 5); get = () => el.value.trim(); break;
+    case 'choice': el = h('select', {}, h('option', { value: '' }, '—'), f.options.map((o) => h('option', { value: o[0], selected: o[0] === v }, o[1]))); get = () => el.value; break;
+    case 'bool': el = h('select', {}, h('option', { value: '' }, 'No'), h('option', { value: 'y', selected: !!v }, 'Yes')); get = () => (el.value ? true : undefined); break;
+    case 'number': el = h('input', { type: 'number', step: 'any', value: v ?? '' }); get = () => (el.value === '' ? undefined : Number(el.value)); break;
+    case 'tags': el = h('input', { value: (v || []).join(', ') }); get = () => el.value.split(',').map((s) => s.trim()).filter(Boolean); break;
+    case 'lines': el = area((v || []).join('\n'), 5); get = () => el.value.split('\n').map((s) => s.trim()).filter(Boolean); break;
+    case 'paras': el = area((v || []).join('\n\n'), 10); get = () => el.value.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean); break;
+    case 'tuples': { const ta = area((v || []).map((r) => r.join(' | ')).join('\n'), 5); el = ta;
+      get = () => ta.value.split('\n').map((s) => s.trim()).filter(Boolean).map((s) => { const p = s.split('|').map((x) => x.trim()); return f.cols.map((_, i) => ((f.num || []).includes(i) ? Number(p[i]) || 0 : p[i] || '')); });
+      break; }
+    case 'obj': {
+      const eds = f.fields.map((s) => [s, editor(s, (v || {})[s.path[0]])]);
+      el = h('div', { class: 'edit' }, eds.map(([s, e]) => [h('label', {}, s.label), e.el]));
+      get = () => { const o = {}; for (const [s, e] of eds) { const x = e.get(); if (!isEmpty(x)) o[s.path[0]] = x; } return isEmpty(o) ? undefined : o; };
+      break;
+    }
+    default: el = h('input', { value: v ?? '' }); get = () => el.value.trim();
+  }
+  if (f.type === 'tuples') el = h('div', {}, el, h('div', { class: 'help' }, 'One per line: ' + f.cols.join(' | ')));
+  return { el, get };
+}
+
+// ---------- saving
+async function load(id) {
+  const e = await rpc('review_get', { p_code: code, p_id: id });
+  if (!e) throw new Error('This entry is not open for review.');
+  entry = e;
+}
+async function suggest(c) {
+  const id = await rpc('review_suggest', { p_code: code, p_id: entry.id, p_change: c });
+  if (!id) throw new Error('Could not save.');
+  return id;
+}
+async function save(data, status, ok, no) {
+  const r = await rpc('admin_content_save', { p_code: code, p_id: entry.id, p_base: entry.updated_at, p_data: data, p_status: status || null, p_ok: ok || [], p_no: no || [] });
+  if (!r) throw new Error('Could not save.');
+  if (r.conflict) throw new Error('Someone else saved this entry a moment ago. It has been reloaded; please try again.');
+}
+async function act(fn, msg) {
+  try { await fn(); if (msg) toast(msg); } catch (e) { toast(e.message || String(e)); }
+  try { await load(entry.id); } catch (e) {}
+  const y = window.scrollY;
+  const keep = new Set([...app.querySelectorAll('details[open][data-k]')].map((d) => d.dataset.k));
+  renderEntry();
+  for (const d of app.querySelectorAll('details[data-k]')) if (keep.has(d.dataset.k)) d.open = true;
+  window.scrollTo(0, y);
+}
+// Phani's own change: recorded, applied and saved at once.
+async function commit(c) {
+  const id = await suggest(c);
+  let data;
+  try { data = applyOp(entry.data, c); } catch (e) { throw new Error('That part was changed or removed meanwhile.'); }
+  await save(data, c.op === 'remove' ? 'removed' : null, [id]);
+}
+async function decide(c, ok) {
+  if (!ok) return save(null, null, [], [c.id]);
+  let data = entry.data;
+  if (c.op !== 'note' && c.op !== 'remove') {
+    try { data = applyOp(entry.data, c); } catch (e) { throw new Error('That part was changed or removed meanwhile. Mark it "Not OK" and redo it by hand.'); }
+  }
+  await save(c.op === 'note' ? null : data, c.op === 'remove' ? 'removed' : null, [c.id]);
+}
+async function change(c) {
+  if (admin()) return commit(c);
+  await suggest(c);
+}
+
+// ---------- suggestion boxes
+let pend = [], shown = new Set();
+const pkey = (p) => JSON.stringify(p);
+const under = (a, b) => a.length >= b.length && b.every((s, i) => a[i] === s);
+function sugBox(c, f, cur) {
+  shown.add(c.id);
+  const what = c.op === 'del' ? 'Suggests removing this' : c.op === 'remove' ? 'Suggests removing this whole event' : c.op === 'note' ? 'Note' : c.op === 'add' ? 'Suggests adding' : 'Suggests changing it to';
+  const stale = c.op === 'set' && cur !== undefined && !same(cur, c.old);
+  return h('div', { class: 'sug' },
+    h('div', { class: 'who' }, (c.mine ? 'You' : c.by) + ' · ' + what + (c.label && (c.op === 'note' || c.op === 'remove') ? ' · ' + c.label : '')),
+    c.op === 'set' && f ? show(f, c.value) : null,
+    c.op === 'add' && f ? showObj(f.fields, (c.value || {}).item || {}) : null,
+    c.note ? h('div', { class: 'val' }, (c.op === 'note' || c.op === 'remove' ? '' : 'Why: ') + c.note) : null,
+    stale ? h('div', { class: 'warnline' }, 'This part was changed after the suggestion was made.') : null,
+    h('div', { class: 'acts' },
+      admin() ? [h('button', { class: 'ok', onclick: () => act(() => decide(c, true), 'Applied') }, c.op === 'note' ? '✓ Done' : '✓ OK, use it'),
+        h('button', { onclick: () => act(() => decide(c, false), 'Marked not OK') }, '✗ Not OK')] : null,
+      c.mine && !admin() ? h('button', { class: 'link', onclick: () => act(() => rpc('review_withdraw', { p_code: code, p_change: c.id }), 'Taken back') }, 'Take it back') : null));
+}
+function sugsFor(path, f, cur, ops) {
+  const k = pkey(path);
+  return pend.filter((c) => pkey(c.path) === k && (!ops || ops.includes(c.op))).map((c) => sugBox(c, f, cur));
+}
+
+function noteBox(label, path) {
+  const t = h('textarea', { rows: 3, placeholder: 'Type your note' });
+  const wrap = h('div', { class: 'edit' }, h('label', {}, 'Note'), t,
+    h('div', { class: 'acts' }, h('button', { class: 'main', onclick: () => { if (!t.value.trim()) return; act(() => suggest({ op: 'note', path: path || [], label, note: t.value.trim() }), 'Note saved'); } }, 'Save note'),
+      h('button', { onclick: () => wrap.remove() }, 'Cancel')));
+  return wrap;
+}
+
+// ---------- fields: empty optional ones fold away so the page stays short
+function fieldsEl(fields, base, label) {
+  const shownEls = [], hidden = [];
+  for (const f of fields) {
+    const p = [...base, ...f.path], v = getAt(entry.data, p);
+    const quiet = !f.req && (isEmpty(v) && v !== false) && !pend.some((c) => under(c.path, p));
+    if (quiet) hidden.push(f); else shownEls.push(fieldEl(f, base, [], label));
+  }
+  if (hidden.length) {
+    const d = h('details', { class: 'card', 'data-k': 'more' + pkey(base) + label }, h('summary', { class: 'muted' }, '+ More (empty): ' + hidden.map((f) => f.label).join(', ')));
+    d.addEventListener('toggle', () => { if (d.open && d.children.length === 1) d.append(h('div', { class: 'inner' }, hidden.map((f) => fieldEl(f, base, [], label)))); });
+    shownEls.push(d);
+  }
+  return shownEls;
+}
+
+// ---------- one field
+function fieldEl(f, base, path, label) {
+  const p = [...base, ...f.path];
+  const v = getAt(entry.data, p);
+  const lab = label + ' › ' + f.label;
+  if (f.type === 'list') return listEl(f, p, v, lab);
+  const box = h('div', { class: 'field' });
+  const missing = f.req && isEmpty(v) && v !== false;
+  const valEl = show(f, v);
+  const acts = h('div', { class: 'acts' });
+  const startEdit = () => {
+    const ed = editor(f, v);
+    const why = admin() ? null : h('textarea', { rows: 2, placeholder: 'Why? (optional)' });
+    const form = h('div', { class: 'edit' }, f.help ? h('div', { class: 'help' }, f.help) : null, ed.el, why ? [h('label', {}, 'Why (optional)'), why] : null,
+      h('div', { class: 'acts' },
+        h('button', { class: 'main', onclick: () => {
+          const nv = ed.get();
+          if (same(isEmpty(nv) ? null : nv, isEmpty(v) ? null : v)) { form.replaceWith(valEl); acts.hidden = false; return; }
+          act(() => change({ op: 'set', path: p, old: v ?? null, value: isEmpty(nv) && nv !== false ? null : nv, label: lab, note: why ? why.value.trim() : '' }), admin() ? 'Saved' : 'Suggestion saved');
+        } }, admin() ? 'Save' : 'Save suggestion'),
+        h('button', { onclick: () => { form.replaceWith(valEl); acts.hidden = false; } }, 'Cancel')));
+    valEl.replaceWith(form); acts.hidden = true;
+    const first = form.querySelector('input,textarea,select'); if (first) first.focus();
+  };
+  acts.append(h('button', { onclick: startEdit }, '✎ Change'));
+  box.append(h('div', { class: 'lab' }, f.label, missing ? h('span', { class: 'miss' }, 'Missing') : null), valEl, ...sugsFor(p, f, v, ['set']), acts);
+  return box;
+}
+
+function listEl(f, p, v, lab) {
+  const arr = Array.isArray(v) ? v : [];
+  const box = h('div', { class: 'field' });
+  const missing = f.req && arr.length === 0;
+  const visible = arr.map((x, i) => [x, i]).filter(([x]) => !f.only || f.only(x));
+  box.append(h('div', { class: 'lab' }, f.label + ' (' + visible.length + ')', missing ? h('span', { class: 'miss' }, 'Missing') : null));
+  const adds = pend.filter((c) => c.op === 'add' && pkey(c.path) === pkey(p) && (!f.only || f.only((c.value || {}).item || {})));
+  const addForm = (after) => {
+    const eds = f.fields.filter((s) => s.type !== 'list').map((s) => [s, editor(s, (f.defaults || {})[s.path[0]])]);
+    const why = admin() ? null : h('textarea', { rows: 2 });
+    const form = h('div', { class: 'edit' }, h('b', {}, 'New ' + f.word), eds.map(([s, e]) => [h('label', {}, s.label), e.el]), why ? [h('label', {}, 'Why (optional)'), why] : null,
+      h('div', { class: 'acts' }, h('button', { class: 'main', onclick: () => {
+        const item = { _k: newKey() };
+        for (const [s, e] of eds) { const x = e.get(); if (!isEmpty(x)) item[s.path[0]] = x; }
+        if (Object.keys(item).length < 2) return;
+        act(() => change({ op: 'add', path: p, value: { item, after: after || null }, label: lab + ' › new ' + f.word, note: why ? why.value.trim() : '' }), admin() ? 'Added' : 'Suggestion saved');
+      } }, admin() ? 'Add' : 'Save suggestion'), h('button', { onclick: () => form.remove() }, 'Cancel')));
+    return form;
+  };
+  const many = f.fold && visible.length > f.fold;
+  const holder = h('div', {});
+  visible.forEach(([x, i], n) => {
+    const ep = [...p, '#' + x._k];
+    const title = f.title ? f.title(x, n) : f.word + ' ' + (n + 1);
+    const delSug = pend.filter((c) => c.op === 'del' && pkey(c.path) === pkey(ep));
+    const hasSug = pend.some((c) => under(c.path, ep));
+    const card = h('details', { class: 'card' + (delSug.length ? ' gone' : ''), open: hasSug || null, 'data-k': pkey(ep) },
+      h('summary', {}, h('b', {}, title), hasSug ? h('span', { class: 'badge b-sug', style: 'margin-left:8px' }, 'suggestion') : null));
+    const inner = h('div', { class: 'inner' });
+    const lbl = lab + ' › ' + title;
+    inner.append(...fieldsEl(f.fields, ep, lbl));
+    inner.append(...delSug.map((c) => sugBox(c, null)));
+    const acts = h('div', { class: 'acts' },
+      h('button', { onclick: (ev) => ev.target.closest('.acts').after(addForm(x._k)) }, '+ Add a ' + f.word + ' after this'),
+      h('button', { class: 'bad', onclick: (ev) => {
+        if (admin()) { if (confirm('Remove "' + title + '"?')) act(() => commit({ op: 'del', path: ep, old: x, label: lbl }), 'Removed'); return; }
+        const t = h('textarea', { rows: 2, placeholder: 'Why should it be removed? (optional)' });
+        const form = h('div', { class: 'edit' }, t, h('div', { class: 'acts' }, h('button', { class: 'bad', onclick: () => act(() => suggest({ op: 'del', path: ep, old: x, label: lbl, note: t.value.trim() }), 'Suggestion saved') }, 'Suggest removing it'), h('button', { onclick: () => form.remove() }, 'Cancel')));
+        ev.target.closest('.acts').after(form);
+      } }, '✗ Remove this ' + f.word));
+    if (admin()) {
+      const order = arr.map((y) => y._k);
+      const mv = (d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [order[i], order[j]] = [order[j], order[i]]; act(() => commit({ op: 'move', path: p, value: order, label: lab + ' › order' }), 'Moved'); };
+      acts.append(h('button', { onclick: () => mv(-1), disabled: i === 0 }, '↑'), h('button', { onclick: () => mv(1), disabled: i === arr.length - 1 }, '↓'));
+    }
+    inner.append(acts);
+    card.append(inner);
+    holder.append(card);
+    for (const c of adds.filter((c) => (c.value || {}).after === x._k)) holder.append(sugBox(c, f));
+  });
+  for (const c of adds.filter((c) => !(c.value || {}).after || !arr.some((y) => y._k === c.value.after))) holder.append(sugBox(c, f));
+  if (many) {
+    const more = h('details', { class: 'card', 'data-k': 'all' + pkey(p) }, h('summary', {}, h('b', {}, 'Show all ' + visible.length)), holder);
+    if (adds.length || pend.some((c) => under(c.path, p))) more.open = true;
+    box.append(more);
+  } else box.append(holder);
+  box.append(h('div', { class: 'acts' }, h('button', { onclick: (ev) => ev.target.closest('.acts').before(addForm(visible.length ? visible[visible.length - 1][0]._k : null)) }, '+ Add a ' + f.word)));
+  return box;
+}
+
+// ---------- screens
+function header(sub) {
+  return h('div', { class: 'top' },
+    h('div', {}, h('div', { class: 'muted' }, 'Sankalp · Review'), h('h1', {}, sub)),
+    h('div', { class: 'muted' }, me.name + (admin() ? ' (Phani view)' : '')));
+}
+function counts(e) { return Object.keys(e.checks || {}); }
+function filtered() {
+  const q = query.trim().toLowerCase();
+  return list.filter((e) => {
+    if (q && !(e.name.toLowerCase().includes(q) || (e.traditions || '').toLowerCase().includes(q))) return false;
+    if (admin()) {
+      if (filter === 'sug') return e.pending > 0;
+      if (filter === 'guide') return e.guide;
+      return !filter || filter === 'all' ? e.status !== 'removed' : e.status === filter;
+    }
+    const mine = (e.checks || {})[me.name];
+    if (filter === 'done') return !!mine;
+    if (filter === 'all') return true;
+    return !mine;
+  });
+}
+async function renderList() {
+  list = await rpc('review_list', { p_code: code }) || [];
+  const chips = admin()
+    ? [['all', 'All'], ['draft', 'Draft'], ['ready', 'With priests'], ['final', 'Final'], ['sug', 'Has suggestions'], ['guide', 'Full guides'], ['removed', 'Removed']]
+    : [['wait', 'Waiting for me'], ['done', 'Checked by me'], ['all', 'All']];
+  if (!filter) filter = chips[0][0];
+  const n = (k) => { const keep = filter; filter = k; const c = filtered().length; filter = keep; return c; };
+  const box = h('div', {});
+  const draw = () => {
+    box.replaceChildren(...filtered().map((e) => h('div', { class: 'row', onclick: () => (location.hash = '#/e/' + e.id) },
+      h('div', { class: 'grow' }, h('div', { class: 'name' }, e.name),
+        h('div', { class: 'muted' }, [e.type, e.traditions].filter(Boolean).join(' · ')),
+        h('div', {}, e.guide ? h('span', { class: 'badge b-guide' }, 'Full guide') : h('span', { class: 'badge' }, 'List entry'),
+          admin() ? h('span', { class: 'badge b-' + e.status }, STATUS_SHORT[e.status]) : null,
+          e.pending ? h('span', { class: 'badge b-sug' }, admin() ? e.pending + ' suggestion' + (e.pending > 1 ? 's' : '') : e.mine ? e.mine + ' from you' : '') : null,
+          counts(e).map((c) => h('span', { class: 'badge b-final' }, c + ' ✓')))),
+      admin() && e.status === 'draft' ? h('button', { class: 'ok', onclick: (ev) => { ev.stopPropagation(); quickReady(e); } }, 'OK for priests') : h('span', { class: 'muted' }, '›'))));
+    if (!box.children.length) box.append(h('p', { class: 'muted' }, admin() ? 'Nothing here.' : filter === 'wait' ? 'Nothing waiting. Thank you!' : 'Nothing here yet.'));
+  };
+  const search = h('input', { placeholder: 'Search by name or tradition', value: query, oninput: (ev) => { query = ev.target.value; draw(); } });
+  app.replaceChildren(
+    header(admin() ? 'Content review' : 'Please check these'),
+    admin() ? h('div', { class: 'tabs' }, h('button', { class: 'chip on' }, 'Entries'), h('button', { class: 'chip', onclick: () => (location.hash = '#/changes') }, 'Suggestions to OK'), h('button', { class: 'chip', onclick: () => (location.hash = '#/people') }, 'Reviewers'))
+      : h('p', { class: 'muted' }, 'Open one, read each section, and fix anything that is wrong. Phani checks every change before it goes into the app. When an entry looks right, press "I have checked this one".'),
+    h('div', { class: 'chips' }, chips.map(([k, t]) => h('button', { class: 'chip' + (filter === k ? ' on' : ''), onclick: () => { filter = k; renderList(); } }, t + ' (' + n(k) + ')'))),
+    search, box);
+  draw();
+}
+async function quickReady(e) {
+  try {
+    const r = await rpc('admin_content_save', { p_code: code, p_id: e.id, p_base: null, p_data: null, p_status: 'ready', p_ok: [], p_no: [] });
+    if (!r) throw new Error('Could not save.');
+    toast(e.name + ' sent to the priests');
+  } catch (err) { toast(err.message); }
+  renderList();
+}
+
+function renderEntry() {
+  const e = entry, g = !!e.data.guide;
+  pend = (e.changes || []).filter((c) => c.status === 'pending'); shown = new Set();
+  const secs = g ? GUIDE : LISTING;
+  const label0 = e.name;
+  const out = [];
+  const topSugs = h('div', {});
+  out.push(h('div', { class: 'top' }, h('button', { class: 'link', onclick: () => (location.hash = '#/') }, '‹ All entries'), h('div', { class: 'muted' }, me.name)));
+  out.push(h('h1', {}, e.name));
+  const ch = counts(e);
+  out.push(h('div', {}, h('span', { class: 'badge b-' + e.status }, STATUS[e.status]), g ? h('span', { class: 'badge b-guide' }, 'Full guide') : h('span', { class: 'badge' }, 'List entry'),
+    ch.map((c) => h('span', { class: 'badge b-final' }, 'Checked by ' + c + ' · ' + e.checks[c]))));
+  if (!g) out.push(h('div', { class: 'msg info' }, 'Only the list entry exists for this one. The full guide (story, items, steps) is not written yet. Please check the name, date rule, traditions and source.'));
+  out.push(topSugs);
+  for (const s of secs) {
+    const fields = fieldsEl(s.f, [], label0 + ' › ' + s.t);
+    const miss = fields.reduce((n, el) => n + el.querySelectorAll('.miss').length, 0);
+    const hasSug = fields.some((el) => el.querySelector('.sug'));
+    const body = h('div', { class: 'secbody' }, s.empty ? h('p', { class: 'muted' }, s.empty) : null, fields);
+    if (s.checks) body.prepend(h('div', { class: 'field' }, h('div', { class: 'lab' }, 'Checked by'), ch.length ? ch.map((c) => h('div', { class: 'val' }, c + ' · ' + e.checks[c])) : h('div', { class: 'val empty' }, 'Not checked yet')));
+    if (s.checks) body.append(historyEl());
+    body.append(h('div', { class: 'acts' }, h('button', { class: 'link', onclick: (ev) => ev.target.closest('.acts').before(noteBox(label0 + ' › ' + s.t, [])) }, '+ Add a note about ' + s.t)));
+    out.push(h('details', { class: 'sec', open: hasSug || null, 'data-k': 's' + s.n }, h('summary', {}, h('span', {}, s.n + ' · ' + s.t), h('span', { class: 'muted', style: 'font-weight:400' }, [miss ? miss + ' missing' : '', hasSug ? ' · suggestions' : ''].join(''))), body));
+  }
+  // suggestions not shown next to a field (notes, remove event, or a part that has moved)
+  const rest = pend.filter((c) => !shown.has(c.id));
+  topSugs.append(...rest.map((c) => sugBox(c, null)));
+  // bottom bar
+  const bar = h('div', { class: 'bar' });
+  if (admin()) {
+    const st = (s, t, cls, warn) => h('button', { class: cls, onclick: () => { if (warn && !confirm(warn)) return; act(() => save(null, s), t); } }, t);
+    if (e.status === 'draft') bar.append(st('ready', 'OK for priests', 'main'));
+    if (e.status === 'ready') bar.append(st('final', 'Mark final', 'main', ch.length < 2 ? 'Only ' + (ch.join(', ') || 'no one') + ' has checked this. Mark it final anyway?' : null), st('draft', 'Back to draft'));
+    if (e.status === 'final') bar.append(st('ready', 'Reopen for priests'));
+    if (e.status !== 'removed') bar.append(st('removed', 'Remove event', 'bad', 'Remove "' + e.name + '"? It will be taken out of the app at the next build. You can bring it back from the Removed list.'));
+    else bar.append(st('draft', 'Bring back'));
+  } else {
+    const mine = (e.checks || {})[me.name];
+    bar.append(h('button', { class: mine ? '' : 'ok', onclick: () => act(() => rpc('review_check', { p_code: code, p_id: e.id, p_done: !mine }), mine ? 'Un-checked' : 'Thank you!') }, mine ? 'Undo "checked"' : '✓ I have checked this one'));
+    bar.append(h('button', { class: 'bad', onclick: (ev) => {
+      const t = h('textarea', { rows: 2, placeholder: 'Why should it be removed?' });
+      const form = h('div', { class: 'edit', style: 'width:100%' }, t, h('div', { class: 'acts' }, h('button', { class: 'bad', onclick: () => act(() => suggest({ op: 'remove', path: [], label: e.name, note: t.value.trim() }), 'Suggestion saved') }, 'Suggest removing this event'), h('button', { onclick: () => form.remove() }, 'Cancel')));
+      bar.append(form);
+    } }, 'Remove this event?'));
+    const next = filtered().map((x) => x.id); const at = next.indexOf(e.id);
+    const nid = next[at + 1] || next.find((id) => id !== e.id);
+    if (nid) bar.append(h('button', { onclick: () => (location.hash = '#/e/' + nid) }, 'Next ›'));
+  }
+  out.push(bar);
+  app.replaceChildren(...out);
+}
+function historyEl() {
+  const done = (entry.changes || []).filter((c) => c.status !== 'pending').slice(-15).reverse();
+  if (!done.length) return null;
+  return h('div', { class: 'field' }, h('div', { class: 'lab' }, 'Recent changes (30 days)'),
+    done.map((c) => h('div', { class: 'decided' }, c.by + ' · ' + (c.label || c.op) + ' · ' + (c.status === 'ok' ? 'used' : 'not used') + ' · ' + new Date(c.at).toLocaleDateString(),
+      admin() && c.status === 'ok' && c.op === 'set' ? h('button', { class: 'link', onclick: () => { const cur = getAt(entry.data, c.path); act(() => commit({ op: 'set', path: c.path, old: cur ?? null, value: c.old, label: 'Undo: ' + c.label }), 'Undone'); } }, 'Undo') : null)));
+}
+
+async function renderChanges() {
+  const cs = await rpc('admin_content_changes', { p_code: code }) || [];
+  const groups = {};
+  for (const c of cs) (groups[c.entry] = groups[c.entry] || { name: c.name, list: [] }).list.push(c);
+  app.replaceChildren(...[header('Suggestions to OK'),
+    h('div', { class: 'tabs' }, h('button', { class: 'chip', onclick: () => (location.hash = '#/') }, 'Entries'), h('button', { class: 'chip on' }, 'Suggestions to OK (' + cs.length + ')'), h('button', { class: 'chip', onclick: () => (location.hash = '#/people') }, 'Reviewers')),
+    h('p', { class: 'muted' }, 'Only suggestions you OK go into the app. Open an entry to see each suggestion next to the current text.'),
+    cs.length ? Object.entries(groups).map(([id, g]) => h('div', { class: 'row', onclick: () => (location.hash = '#/e/' + id) },
+      h('div', { class: 'grow' }, h('div', { class: 'name' }, g.name + ' · ' + g.list.length),
+        g.list.map((c) => h('div', { class: 'muted' }, c.by + ': ' + ({ set: 'change', add: 'add', del: 'remove', move: 'reorder', remove: 'REMOVE EVENT', note: 'note' })[c.op] + ' · ' + (c.label || '').split(' › ').slice(1).join(' › ') + (c.note ? ' — "' + c.note.slice(0, 80) + '"' : '')))),
+      h('span', { class: 'muted' }, '›'))) : h('p', {}, 'No suggestions waiting.')].flat());
+}
+async function renderPeople() {
+  const rs = await rpc('admin_reviewers', { p_code: code }) || [];
+  const base = location.origin + location.pathname;
+  const name = h('input', { placeholder: 'Name, e.g. Sri Sastry' });
+  app.replaceChildren(...[header('Reviewers'),
+    h('div', { class: 'tabs' }, h('button', { class: 'chip', onclick: () => (location.hash = '#/') }, 'Entries'), h('button', { class: 'chip', onclick: () => (location.hash = '#/changes') }, 'Suggestions to OK'), h('button', { class: 'chip on' }, 'Reviewers')),
+    h('p', { class: 'muted' }, 'Each reviewer has a private link. Send it to them on WhatsApp or email. Anyone with the link can suggest changes, so do not post it in a group.'),
+    rs.map((r) => { const link = base + '?k=' + r.code; return h('div', { class: 'row', style: 'cursor:default' }, h('div', { class: 'grow' }, h('div', { class: 'name' }, r.name), h('div', { class: 'muted' }, r.last_seen ? 'Last opened ' + new Date(r.last_seen).toLocaleString() : 'Not opened yet'), h('div', { class: 'muted', style: 'word-break:break-all' }, link)), h('button', { onclick: () => navigator.clipboard.writeText(link).then(() => toast('Link copied')) }, 'Copy link')); }),
+    h('div', { class: 'edit' }, h('label', {}, 'Add a reviewer'), name, h('div', { class: 'acts' }, h('button', { class: 'main', onclick: async () => { if (!name.value.trim()) return; const c = await rpc('admin_add_reviewer', { p_code: code, p_name: name.value.trim() }); toast(c ? 'Added' : 'Could not add'); renderPeople(); } }, 'Add')))].flat());
+}
+
+async function route() {
+  try {
+    const m = location.hash.match(/^#\/e\/(.+)$/);
+    if (m) { await load(decodeURIComponent(m[1])); renderEntry(); window.scrollTo(0, 0); }
+    else if (location.hash === '#/changes' && admin()) await renderChanges();
+    else if (location.hash === '#/people' && admin()) await renderPeople();
+    else await renderList();
+  } catch (e) {
+    app.replaceChildren(h('div', { class: 'msg bad' }, e.message || String(e)), h('button', { onclick: () => (location.hash = '#/') }, '‹ All entries'));
+  }
+}
+function askCode(msg) {
+  const inp = h('input', { placeholder: 'Paste your link or code' });
+  app.replaceChildren(h('h1', {}, 'Sankalp · Review'), msg ? h('div', { class: 'msg bad' }, msg) : '',
+    h('p', {}, 'Please open this page from the link Phani sent you.'), inp,
+    h('div', { class: 'acts' }, h('button', { class: 'main', onclick: () => { const v = inp.value.trim(); const k = (v.match(/[?&]k=([^&#]+)/) || [, v])[1]; if (k) { try { localStorage.setItem('sankalp.review', k); } catch (e) {} start(); } } }, 'Open')));
+}
+async function start() {
+  const u = new URL(location.href);
+  const k = u.searchParams.get('k');
+  if (k) { try { localStorage.setItem('sankalp.review', k); } catch (e) {} u.searchParams.delete('k'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+  try { code = k || localStorage.getItem('sankalp.review'); } catch (e) { code = k; }
+  if (!code) return askCode();
+  try { me = await rpc('review_hello', { p_code: code }); } catch (e) { return askCode(e.message); }
+  if (!me) { try { localStorage.removeItem('sankalp.review'); } catch (e) {} return askCode('That link is not a reviewer link.'); }
+  window.addEventListener('hashchange', route);
+  route();
+}
+start();
+</script>
+</body>
+</html>
