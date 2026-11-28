@@ -141,7 +141,7 @@ function applyOp(data, c) {
 
 // ---------- what each section holds
 const WHEN = [['MORNING', 'Morning'], ['ALL DAY', 'All day'], ['EVENING', 'Evening'], ['MOONRISE', 'Moonrise'], ['AFTER', 'After']];
-const SRC = [['kit', 'In the kit'], ['household', 'Keep at home (bought once)'], ['pantry', 'Pantry'], ['kitchen', 'From the kitchen'], ['fresh', 'Buy fresh'], ['make', 'Make at home'], ['give', 'Give']];
+const SRC = [['kit', 'In the kit'], ['household', 'Keep at home (bought once)'], ['pantry', 'Buy (Indian grocery; keeps for months)'], ['kitchen', 'From the kitchen'], ['fresh', 'Buy fresh'], ['make', 'Make at home'], ['give', 'Give']];
 const TYPES = [['puja', 'Puja'], ['vrat', 'Vrat (vow)'], ['nomu', 'Nomu (Telugu vow)'], ['nombu', 'Nombu (Tamil vow)'], ['homam', 'Homam (fire ritual)'], ['festival', 'Festival']];
 const F = (path, label, type, o) => Object.assign({ path, label, type }, o || {});
 const G = (k) => ['guide', k], R = (k) => ['row', k];
