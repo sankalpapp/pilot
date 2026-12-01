@@ -69,6 +69,9 @@
 <body>
 <main id="app"><p class="muted">Loading…</p></main>
 <script>
+// Some text fields (e.g. a story) are stored as one string with blank lines between paragraphs: show them as a list too.
+const asList = (v) => Array.isArray(v) ? v : typeof v === 'string' ? v.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean) : [];
+
 'use strict';
 const API = 'https://tgfdhdewgclzsbuhadde.supabase.co/rest/v1/rpc/';
 const KEY = 'sb_publishable_GJs0x-_hcR0rg_B1-AAHsg_uZPY3SjK';
@@ -218,10 +221,10 @@ function show(f, v) {
   switch (f.type) {
     case 'choice': return h('div', { class: cls }, (f.options.find((o) => o[0] === v) || [v, v])[1]);
     case 'bool': return h('div', { class: cls }, v ? 'Yes' : 'No');
-    case 'tags': return h('div', { class: cls }, (v || []).join(', '));
-    case 'lines': return h('div', { class: cls }, (v || []).map((x) => h('p', {}, '• ' + x)));
-    case 'paras': return h('div', { class: cls }, (v || []).map((x) => h('p', {}, x)));
-    case 'tuples': return h('table', { class: 'tup' }, h('tr', {}, f.cols.map((c) => h('th', {}, c))), (v || []).map((r) => h('tr', {}, f.cols.map((_, i) => h('td', {}, r[i] ?? '')))));
+    case 'tags': return h('div', { class: cls }, asList(v).join(', '));
+    case 'lines': return h('div', { class: cls }, asList(v).map((x) => h('p', {}, '• ' + x)));
+    case 'paras': return h('div', { class: cls }, asList(v).map((x) => h('p', {}, x)));
+    case 'tuples': return h('table', { class: 'tup' }, h('tr', {}, f.cols.map((c) => h('th', {}, c))), asList(v).map((r) => h('tr', {}, f.cols.map((_, i) => h('td', {}, r[i] ?? '')))));
     case 'obj': return h('div', { class: cls }, f.fields.map((s) => h('div', {}, h('span', { class: 'muted' }, s.label + ': '), v[s.path[0]] ?? '')));
     case 'list': return h('div', { class: cls }, (v.item ? [v.item] : []).map((x) => f.fields.filter((s) => s.type !== 'list' && !isEmpty(x[s.path[0]])).map((s) => h('div', {}, h('span', { class: 'muted' }, s.label + ': '), show(s, x[s.path[0]])))));
     default: return h('div', { class: cls }, String(v));
@@ -240,10 +243,10 @@ function editor(f, v) {
     case 'choice': el = h('select', {}, h('option', { value: '' }, '—'), f.options.map((o) => h('option', { value: o[0], selected: o[0] === v }, o[1]))); get = () => el.value; break;
     case 'bool': el = h('select', {}, h('option', { value: '' }, 'No'), h('option', { value: 'y', selected: !!v }, 'Yes')); get = () => (el.value ? true : undefined); break;
     case 'number': el = h('input', { type: 'number', step: 'any', value: v ?? '' }); get = () => (el.value === '' ? undefined : Number(el.value)); break;
-    case 'tags': el = h('input', { value: (v || []).join(', ') }); get = () => el.value.split(',').map((s) => s.trim()).filter(Boolean); break;
-    case 'lines': el = area((v || []).join('\n'), 5); get = () => el.value.split('\n').map((s) => s.trim()).filter(Boolean); break;
-    case 'paras': el = area((v || []).join('\n\n'), 10); get = () => el.value.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean); break;
-    case 'tuples': { const ta = area((v || []).map((r) => r.join(' | ')).join('\n'), 5); el = ta;
+    case 'tags': el = h('input', { value: asList(v).join(', ') }); get = () => el.value.split(',').map((s) => s.trim()).filter(Boolean); break;
+    case 'lines': el = area(asList(v).join('\n'), 5); get = () => el.value.split('\n').map((s) => s.trim()).filter(Boolean); break;
+    case 'paras': el = area(asList(v).join('\n\n'), 10); get = () => el.value.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean); break;
+    case 'tuples': { const ta = area(asList(v).map((r) => r.join(' | ')).join('\n'), 5); el = ta;
       get = () => ta.value.split('\n').map((s) => s.trim()).filter(Boolean).map((s) => { const p = s.split('|').map((x) => x.trim()); return f.cols.map((_, i) => ((f.num || []).includes(i) ? Number(p[i]) || 0 : p[i] || '')); });
       break; }
     case 'obj': {
